@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. Projects Database — WordPress End-to-End Delivery</title>
+  <!-- Fonts: Inter (LTR) & Cairo (RTL) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       NOTION EMBED DESIGN TOKENS (DEFAULT: DARK MODE)
+       ========================================================================= */
+    :root {
+      /* Dark Mode (Default) */
+      --bg: #191919;
+      --surface: #202020;
+      --surface-subtle: #1d1d1d;
+      --surface-hover: #262626;
+      --surface-active: #2c2c2c;
+      --border: #2f2f2f;
+      --border-strong: #3f3f3f;
+      --text: #ebebeb;
+      --text-secondary: #9b9b9b;
+      --text-muted: #727272;
+      --accent: #529cca;
+      --accent-soft: rgba(82, 156, 202, 0.16);
+      --accent-border: rgba(82, 156, 202, 0.38);
+      --backdrop: rgba(0, 0, 0, 0.58);
+      --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.55);
+      --shadow-drawer-rtl: 12px 0 36px rgba(0, 0, 0, 0.55);
+
+      /* Notion Tag Colors (Dark) */
+      --tag-green-bg: #243b2c;
+      --tag-green-text: #7bc98d;
+      --tag-blue-bg: #1f3342;
+      --tag-blue-text: #79b8e3;
+      --tag-purple-bg: #33293c;
+      --tag-purple-text: #c298df;
+      --tag-gray-bg: #2e2e2c;
+      --tag-gray-text: #c1c1bc;
+      --tag-amber-bg: #3a301d;
+      --tag-amber-text: #e3b866;
+      --tag-amber-border: #5a4826;
+    }
+
+    html.light {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-subtle: #fbfbfa;
+      --surface-hover: #f3f2ef;
+      --surface-active: #eae9e5;
+      --border: #e6e5e2;
+      --border-strong: #d3d2ce;
+      --text: #37352f;
+      --text-secondary: #6b6b66;
+      --text-muted: #9b9a97;
+      --accent: #2383e2;
+      --accent-soft: rgba(35, 131, 226, 0.1);
+      --accent-border: rgba(35, 131, 226, 0.3);
+      --backdrop: rgba(15, 15, 15, 0.36);
+      --shadow-drawer: -8px 0 28px rgba(15, 15, 15, 0.14);
+      --shadow-drawer-rtl: 8px 0 28px rgba(15, 15, 15, 0.14);
+
+      /* Notion Tag Colors (Light) */
+      --tag-green-bg: #dbeddb;
+      --tag-green-text: #1c5c2e;
+      --tag-blue-bg: #d3e5ef;
+      --tag-blue-text: #184e6f;
+      --tag-purple-bg: #e8deee;
+      --tag-purple-text: #4e2f63;
+      --tag-gray-bg: #ebeced;
+      --tag-gray-text: #4a4a46;
+      --tag-amber-bg: #fdf3dc;
+      --tag-amber-text: #6e4f16;
+      --tag-amber-border: #ecd6a1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    /* Subtle Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(155, 155, 155, 0.25);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(155, 155, 155, 0.42);
+    }
+
+    /* =========================================================================
+       EMBED WRAPPER (Minimal Padding, Seamless in Notion /embed)
+       ========================================================================= */
+    .widget {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+    }
+
+    /* =========================================================================
+       HEADER & TOOLBAR
+       ========================================================================= */
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .widget-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      inset-inline-start: 9px;
+      width: 13px;
+      height: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 170px;
+      height: 29px;
+      padding-inline-start: 28px;
+      padding-inline-end: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s ease, width 0.2s ease, background-color 0.18s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 29px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.square {
+      width: 29px;
+      padding: 0;
+    }
+
+    /* View Switcher & Group By Row */
+    .views-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .view-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .view-tab:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .view-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .group-toggle {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .group-toggle.visible {
+      display: inline-flex;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .seg-btn {
+      height: 22px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-active);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Filter Chips */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 27px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .filter-chip:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .filter-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .chip-count {
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    /* =========================================================================
+       NOTION TAG PILLS
+       ========================================================================= */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .pill-green { background: var(--tag-green-bg); color: var(--tag-green-text); }
+    .pill-blue { background: var(--tag-blue-bg); color: var(--tag-blue-text); }
+    .pill-purple { background: var(--tag-purple-bg); color: var(--tag-purple-text); }
+    .pill-gray { background: var(--tag-gray-bg); color: var(--tag-gray-text); }
+
+    /* =========================================================================
+       1. GALLERY VIEW
+       ========================================================================= */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .gallery-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .gallery-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .card-cover {
+      height: 118px;
+      width: 100%;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .card-cover svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-body {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 7px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-timeline {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       2. TABLE VIEW
+       ========================================================================= */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .n-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      text-align: start;
+      font-size: 13px;
+    }
+
+    .n-table th {
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      border-inline-end: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .n-table th:last-child,
+    .n-table td:last-child {
+      border-inline-end: none;
+    }
+
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .n-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      border-inline-end: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+
+    .n-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .n-table tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .n-table tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    .td-title {
+      color: var(--text) !important;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .td-industry {
+      max-width: 240px;
+      line-height: 1.4;
+    }
+
+    .muted-dash {
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       3. BOARD VIEW
+       ========================================================================= */
+    .board-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .board-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      min-width: min-content;
+    }
+
+    .board-col {
+      width: 256px;
+      min-width: 256px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .board-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 2px;
+    }
+
+    .board-count {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .board-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .board-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .board-accent {
+      height: 5px;
+      width: 100%;
+    }
+
+    .board-card-inner {
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .board-card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .board-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* =========================================================================
+       SIDE-PEEK DRAWER (Notion-Style Slide Over)
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-end: 0;
+      width: min(560px, 100%);
+      background: var(--surface);
+      border-inline-start: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+    }
+
+    html[dir="rtl"] .drawer {
+      box-shadow: var(--shadow-drawer-rtl);
+      transform: translateX(-100%);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-topbar {
+      height: 44px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .drawer-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .drawer-counter {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .drawer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 36px;
+    }
+
+    .drawer-cover {
+      height: 140px;
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .drawer-cover svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .drawer-content {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .drawer-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .prop-grid {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      row-gap: 9px;
+      column-gap: 10px;
+      font-size: 13px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .prop-key {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .prop-val {
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .privacy-callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 13px;
+      border-radius: 7px;
+      background: var(--tag-amber-bg);
+      color: var(--tag-amber-text);
+      border: 1px solid var(--tag-amber-border);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .case-section h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .case-section p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.62;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #2f2f2f;
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 100;
+    }
+
+    html.light .toast {
+      background: #2f2f2f;
+      color: #ffffff;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Fallback Copy Modal (when sandboxed iframe blocks execCommand/Clipboard API) */
+    .copy-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .copy-modal-backdrop.open {
+      display: flex;
+    }
+
+    .copy-modal {
+      width: min(500px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .copy-modal textarea {
+      width: 100%;
+      height: 180px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    /* Responsive Tweaks for Narrow Embeds (~360px+) */
+    @media (max-width: 520px) {
+      .widget {
+        padding: 14px 12px 24px;
+      }
+      .search-input {
+        width: 135px;
+      }
+      .drawer-content {
+        padding: 16px;
+      }
+      .prop-grid {
+        grid-template-columns: 96px 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STANDALONE EMBED WIDGET ==================== -->
+  <div class="widget">
+    <!-- Title Row + Compact Controls -->
+    <div class="header-row">
+      <h2 class="widget-title" id="widgetTitle">2. Projects Database</h2>
+      <div class="header-actions">
+        <div class="search-wrap">
+          <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input id="searchInput" class="search-input" type="text" placeholder="Search projects..." oninput="renderActiveView()" />
+        </div>
+        <button id="langBtn" class="icon-btn" onclick="toggleLanguage()" title="Switch language / RTL">AR</button>
+        <button id="themeBtn" class="icon-btn square" onclick="toggleTheme()" title="Toggle Light / Dark mode" aria-label="Toggle theme">
+          <svg id="iconSun" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+          </svg>
+          <svg id="iconMoon" width="14" height="14" style="display:none" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- View Switcher Pills + Board Group-By Toggle -->
+    <div class="views-row">
+      <div class="view-tabs">
+        <button class="view-tab active" data-view="gallery" onclick="setView('gallery')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.2"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.2"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.2"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.2"></rect>
+          </svg>
+          <span id="tabGalleryLabel">Gallery</span>
+        </button>
+        <button class="view-tab" data-view="table" onclick="setView('table')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="1.5"></rect>
+            <path d="M3 10h18M9 4v16"></path>
+          </svg>
+          <span id="tabTableLabel">Table</span>
+        </button>
+        <button class="view-tab" data-view="board" onclick="setView('board')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="5" height="16" rx="1"></rect>
+            <rect x="10" y="4" width="5" height="11" rx="1"></rect>
+            <rect x="17" y="4" width="4" height="14" rx="1"></rect>
+          </svg>
+          <span id="tabBoardLabel">Board</span>
+        </button>
+      </div>
+
+      <div id="groupToggle" class="group-toggle">
+        <span id="groupByLabel">Group by:</span>
+        <div class="segmented">
+          <button class="seg-btn active" data-group="category" onclick="setBoardGroup('category')" id="grpCatBtn">Category</button>
+          <button class="seg-btn" data-group="status" onclick="setBoardGroup('status')" id="grpStatusBtn">Status</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Chips -->
+    <div id="filterRow" class="filter-row"></div>
+
+    <!-- Active View Container -->
+    <div id="viewContainer"></div>
+  </div>
+
+  <!-- ==================== SIDE-PEEK DRAWER ==================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-topbar">
+      <div class="drawer-nav">
+        <button class="icon-btn" onclick="stepProject(-1)" id="prevBtn">← Prev</button>
+        <span id="drawerCounter" class="drawer-counter">1 / 5</span>
+        <button class="icon-btn" onclick="stepProject(1)" id="nextBtn">Next →</button>
+      </div>
+      <div class="drawer-nav">
+        <button class="icon-btn" onclick="copyCurrentMarkdown()" id="copyMdBtn">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+          </svg>
+          <span id="copyMdLabel">Copy Markdown</span>
+        </button>
+        <button class="icon-btn square" onclick="closeDrawer()" aria-label="Close">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="drawerScroll" class="drawer-scroll"></div>
+  </aside>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="14" height="14" fill="none" stroke="#7bc98d" stroke-width="2.4" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toastText">Copied!</span>
+  </div>
+
+  <!-- Selectable Fallback Copy Modal -->
+  <div id="copyModalBackdrop" class="copy-modal-backdrop" onclick="if(event.target===this) closeCopyModal()">
+    <div class="copy-modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <strong id="copyModalTitle" style="font-size:13.5px;">Copy Markdown Manually</strong>
+        <button class="icon-btn square" onclick="closeCopyModal()" aria-label="Close modal">×</button>
+      </div>
+      <textarea id="copyModalTextarea" readonly></textarea>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    /* -------------------------------------------------------------------------
+       STATE
+       ------------------------------------------------------------------------- */
+    let lang = 'en';
+    let currentView = 'gallery';
+    let currentFilter = 'all';
+    let boardGroupBy = 'category';
+    let activeProjectId = null;
+
+    /* -------------------------------------------------------------------------
+       MONOCHROME OUTLINE SVG ICONS (Notion Property Style)
+       ------------------------------------------------------------------------- */
+    const ICONS = {
+      title: `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>`,
+      user: `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+      window: `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>`,
+      building: `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 8h1m4 0h1M9 12h1m4 0h1M9 16h1m4 0h1"/></svg>`,
+      tag: `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.2"/></svg>`,
+      globe: `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>`,
+      calendar: `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      check: `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>`,
+      warn: `<svg width="15" height="15" style="flex-shrink:0;margin-top:2px" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`
+    };
+
+    /* -------------------------------------------------------------------------
+       CUSTOM MINIMALIST GEOMETRIC SVG COVERS
+       ------------------------------------------------------------------------- */
+    const COVERS = {
+      'hany-azer': `
+        <svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="haG" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M24 0H0V24" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="180" fill="#1c1f22"/>
+          <rect width="600" height="180" fill="url(#haG)"/>
+          <polygon points="300,30 352,60 352,120 300,150 248,120 248,60" fill="none" stroke="#b79f68" stroke-width="1.6"/>
+          <text x="300" y="95" text-anchor="middle" fill="#d9c698" font-family="Inter, sans-serif" font-size="13" font-weight="600" letter-spacing="2.8">EST. 1964</text>
+        </svg>`,
+      'blessed-land': `
+        <svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="600" height="180" fill="#152820"/>
+          <path d="M0 132 Q160 92 320 126 T600 112 L600 180 L0 180 Z" fill="rgba(255,255,255,0.045)"/>
+          <path d="M0 152 Q210 120 390 148 T600 138 L600 180 L0 180 Z" fill="rgba(255,255,255,0.035)"/>
+          <path d="M300 44 C326 68 326 106 300 130 C274 106 274 68 300 44 Z" fill="none" stroke="rgba(167,215,176,0.72)" stroke-width="1.5"/>
+          <line x1="300" y1="54" x2="300" y2="128" stroke="rgba(167,215,176,0.55)" stroke-width="1.2"/>
+        </svg>`,
+      'amun-air': `
+        <svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="aaG" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M32 0H0V32" fill="none" stroke="rgba(148,197,226,0.045)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="180" fill="#142029"/>
+          <rect width="600" height="180" fill="url(#aaG)"/>
+          <path d="M-20 68 C130 34 270 102 430 62 C505 42 560 52 620 64" fill="none" stroke="rgba(148,197,226,0.42)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M-20 94 C150 60 285 128 445 88 C515 70 565 80 620 90" fill="none" stroke="rgba(148,197,226,0.28)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M-20 120 C165 88 295 150 455 114 C520 98 565 106 620 116" fill="none" stroke="rgba(148,197,226,0.16)" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>`,
+      'three-six-nine': `
+        <svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="600" height="180" fill="#241d19"/>
+          <circle cx="256" cy="90" r="44" fill="none" stroke="rgba(214,175,148,0.45)" stroke-width="1.3"/>
+          <circle cx="300" cy="90" r="44" fill="none" stroke="rgba(214,175,148,0.68)" stroke-width="1.4"/>
+          <circle cx="344" cy="90" r="44" fill="none" stroke="rgba(214,175,148,0.45)" stroke-width="1.3"/>
+        </svg>`,
+      'bridge-gateway': `
+        <svg viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="600" height="180" fill="#161f2e"/>
+          <path d="M165 144 A135 92 0 0 1 435 144" fill="none" stroke="rgba(165,180,252,0.52)" stroke-width="1.5"/>
+          <path d="M208 144 A92 64 0 0 1 392 144" fill="none" stroke="rgba(165,180,252,0.34)" stroke-width="1.3"/>
+          <line x1="120" y1="144" x2="480" y2="144" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+          <line x1="300" y1="36" x2="300" y2="144" stroke="rgba(165,180,252,0.24)" stroke-width="1.1"/>
+        </svg>`
+    };
+
+    /* -------------------------------------------------------------------------
+       UI TRANSLATIONS
+       ------------------------------------------------------------------------- */
+    const UI = {
+      en: {
+        title: '2. Projects Database',
+        searchPlaceholder: 'Search projects...',
+        langBtn: 'AR',
+        gallery: 'Gallery',
+        table: 'Table',
+        board: 'Board',
+        groupBy: 'Group by:',
+        grpCategory: 'Category',
+        grpStatus: 'Status',
+        prev: '← Prev',
+        next: 'Next →',
+        copyMd: 'Copy Markdown',
+        copied: 'Copied Markdown!',
+        copyManual: 'Copy Markdown Manually',
+        noResults: 'No projects match your current filter.',
+        catalogChip: 'Catalog',
+        filters: {
+          all: 'All',
+          bilingual: 'Bilingual (AR/EN)',
+          catalog: 'Catalog',
+          corporate: 'Corporate / Export'
+        },
+        cols: {
+          name: 'Project Name',
+          status: 'Status',
+          industry: 'Industry',
+          category: 'Category',
+          language: 'Language',
+          platform: 'Platform',
+          timeline: 'Timeline',
+          role: 'Role'
+        },
+        headings: {
+          overview: 'Project Overview',
+          s1: '1. Requirements Gathering & Analysis',
+          s2: '2. Documentation & Site Structuring',
+          s3: '3. Developer Handoff',
+          s4: '4. QA Review & Testing',
+          s5: '5. Client Delivery & Handover',
+          outcomes: 'Key Outcomes'
+        },
+        statusDelivered: 'Delivered'
+      },
+      ar: {
+        title: '2. قاعدة بيانات المشاريع',
+        searchPlaceholder: 'ابحث في المشاريع...',
+        langBtn: 'EN',
+        gallery: 'معرض',
+        table: 'جدول',
+        board: 'لوحة',
+        groupBy: 'تجميع حسب:',
+        grpCategory: 'التصنيف',
+        grpStatus: 'الحالة',
+        prev: 'السابق →',
+        next: '← التالي',
+        copyMd: 'نسخ Markdown',
+        copied: 'تم نسخ الـ Markdown!',
+        copyManual: 'انسخ النص يدويًا',
+        noResults: 'لا توجد مشاريع مطابقة لخيار البحث أو الفلتر الحالي.',
+        catalogChip: 'كتالوج',
+        filters: {
+          all: 'الكل',
+          bilingual: 'ثنائي اللغة (AR/EN)',
+          catalog: 'كتالوج',
+          corporate: 'شركات / تصدير'
+        },
+        cols: {
+          name: 'اسم المشروع',
+          status: 'الحالة',
+          industry: 'المجال / نوع الموقع',
+          category: 'التصنيف',
+          language: 'اللغة',
+          platform: 'المنصة',
+          timeline: 'الفترة الزمنية',
+          role: 'الدور'
+        },
+        headings: {
+          overview: 'نظرة عامة على المشروع',
+          s1: '1. جمع المتطلبات والتحليل',
+          s2: '2. التوثيق وهيكلة الموقع',
+          s3: '3. التسليم للمطور (Handoff)',
+          s4: '4. المراجعة واختبار الجودة (QA)',
+          s5: '5. التسليم النهائي للعميل',
+          outcomes: 'أبرز المخرجات والنتائج'
+        },
+        statusDelivered: 'تم التسليم'
+      }
+    };
+
+    /* -------------------------------------------------------------------------
+       EXACT VERIFIED DATA FOR THE 5 PROJECTS
+       ------------------------------------------------------------------------- */
+    const PROJECTS = [
+      {
+        id: 'hany-azer',
+        name: 'Hany Azer',
+        platform: 'WordPress',
+        timeline: 'Nov 2026',
+        statusKey: 'delivered',
+        categoryKey: 'catalog-bilingual',
+        catPill: 'pill-blue',
+        langPill: 'pill-blue',
+        accentBar: '#b79f68',
+        filters: ['bilingual', 'catalog', 'corporate'],
+        hasLang: true,
+        en: {
+          role: 'BA, Docs, QA & Client Delivery',
+          industry: 'Bilingual Corporate & Product Catalog (Weapons & Ammunition, est. 1964)',
+          category: 'Catalog & Bilingual',
+          language: 'EN / AR (Bilingual)',
+          privacyNote: 'Privacy Note: Display only clean public interface screenshots without regulatory licensing documents or private contact details.',
+          overview: 'A bilingual WordPress corporate website and product catalog for an established business (est. 1964) specializing in weapons and ammunition, structured to present 107 products clearly alongside regulatory licensing notices and a guided contact flow.',
+          s1: 'Mapped corporate presentation needs, dual-language content hierarchy (Arabic & English), regulatory notice requirements, and the 107-item catalog organization without public e-commerce checkout.',
+          s2: 'Documented bilingual sitemap, structured catalog categorization for all 107 products, licensing notice placement, Google Maps location integration spec, and guided contact flow requirements.',
+          s3: 'Handed over structured requirements, catalog entries, bilingual copy structure, and layout guidelines to the WordPress developer, resolving implementation questions during the build.',
+          s4: 'Executed full bilingual (RTL/LTR) layout verification, checked all 107 catalog entries for consistency and navigation accuracy, tested responsive breakpoints, contact flow, and map integration, logged defects and re-tested fixes.',
+          s5: 'Conducted final pre-launch review against approved scope, completed live client handover and walkthrough, and provided post-delivery technical support.',
+          outcomes: 'Clear, compliant informational presentation of 107 licensed products across both Arabic and English; structured handover backed by thorough upfront documentation.'
+        },
+        ar: {
+          role: 'تحليل أعمال، توثيق، اختبار جودة وتسليم للعميل',
+          industry: 'موقع تعريفي وكتالوج ثنائي اللغة (أسلحة وذخائر، تأسس 1964)',
+          category: 'كتالوج وثنائي اللغة',
+          language: 'EN / AR (ثنائي اللغة)',
+          privacyNote: 'ملاحظة خصوصية: اعرض لقطات شاشة نظيفة للواجهة العامة فقط دون مستندات التراخيص التنظيمية أو بيانات الاتصال الخاصة.',
+          overview: 'موقع تعريفي وكتالوج منتجات ثنائي اللغة على WordPress لمؤسسة قائمة منذ عام 1964 في مجال الأسلحة والذخائر، مصمم لعرض 107 منتجات بوضوح مع إبراز إشعارات التراخيص التنظيمية ومسار تواصل موجّه.',
+          s1: 'تحديد متطلبات العرض المؤسسي، وهيكلة المحتوى ثنائي اللغة (عربي وإنجليزي)، ومتطلبات الإشعار التنظيمي، وتنظيم كتالوج يضم 107 منتجات دون بوابة دفع إلكتروني عامة.',
+          s2: 'توثيق خريطة الموقع ثنائية اللغة، وتصنيف الكتالوج لجميع الـ 107 منتجات، وموضع إشعار التراخيص، ومواصفات دمج خريطة Google Maps، ومتطلبات مسار التواصل الموجّه.',
+          s3: 'تسليم المتطلبات المنظمة وبيانات الكتالوج وهيكل النصوص ثنائية اللغة وإرشادات التخطيط لمطور WordPress، والرد على استفسارات التنفيذ أثناء البناء.',
+          s4: 'تنفيذ تحقق كامل لتخطيط اللغتين (RTL/LTR)، ومراجعة اتساق ودقة تنقل الـ 107 منتجات، واختبار التوافق مع الشاشات ومسار التواصل ودمج الخريطة، وتسجيل العيوب وإعادة اختبار الإصلاحات.',
+          s5: 'إجراء مراجعة نهائية قبل الإطلاق مقابل النطاق المعتمد، وإتمام تسليم الموقع وشرحه للعميل مع تقديم الدعم الفني بعد التسليم.',
+          outcomes: 'عرض معلوماتي واضح ومتوافق لـ 107 منتجات مرخصة باللغتين العربية والإنجليزية، وتسليم منظم مدعوم بتوثيق مسبق شامل.'
+        }
+      },
+      {
+        id: 'blessed-land',
+        name: 'Blessed Land',
+        platform: 'WordPress',
+        timeline: 'Nov–Dec 2026',
+        statusKey: 'delivered',
+        categoryKey: 'export-bilingual',
+        catPill: 'pill-green',
+        langPill: 'pill-green',
+        accentBar: '#4c8b68',
+        filters: ['bilingual', 'corporate'],
+        hasLang: true,
+        en: {
+          role: 'BA, Docs, QA & Client Delivery',
+          industry: 'Bilingual Export Website (Agricultural Seeds, Grains & Herbs)',
+          category: 'Export & Bilingual',
+          language: 'EN (Primary) / AR',
+          overview: 'An informational export website for agricultural seeds, grains, and herbs designed to present product lines clearly to international buyers and capture structured Request a Quote (ROQ) inquiries.',
+          s1: 'Defined the export inquiry journey around product credibility and buyer conversion; locked language priority (English primary with Arabic support) and enforced a strict real competitor-referenced photography policy with zero AI-generated images.',
+          s2: 'Built the complete sitemap: Home (featuring live Egypt time), About Us, Products, Certificates, Contact Us, and Footer. Designed a 3-tier product page structure for seeds, grains, and herbs, and specified ROQ form fields (Name, Phone, Message, Product dropdown).',
+          s3: 'Delivered structured PRD, sitemap, page layout notes, catalog organization, and strict real-imagery guidelines to the WordPress developer, staying aligned throughout build execution.',
+          s4: 'Verified responsive layout, navigation hierarchy, and LTR/RTL alignment; tested the ROQ inquiry form fields, dropdown mapping, live Egypt time display, and cross-page links; logged fixes and re-tested updated builds.',
+          s5: 'Reviewed the finalized build against agreed scope prior to client handover, delivered technical walkthrough, and handled post-handover support.',
+          outcomes: 'Clean separation between product discovery, credibility (Certificates), and quote generation (ROQ); smooth dev-to-client delivery anchored by structured documentation.'
+        },
+        ar: {
+          role: 'تحليل أعمال، توثيق، اختبار جودة وتسليم للعميل',
+          industry: 'موقع تصدير ثنائي اللغة (بذور وحبوب وأعشاب زراعية)',
+          category: 'تصدير وثنائي اللغة',
+          language: 'EN (رئيسي) / AR',
+          overview: 'موقع تصدير معلوماتي للبذور والحبوب والأعشاب الزراعية، مصمم لعرض خطوط المنتجات بوضوح للمشترين الدوليين واستقبال استفسارات طلب عرض السعر (ROQ) بشكل منظم.',
+          s1: 'تحديد رحلة استفسارات التصدير حول مصداقية المنتجات وتحويل المشترين، وتثبيت أولوية اللغة (الإنجليزية أساسية مع دعم العربية)، وفرض سياسة صارمة لصور حقيقية مرجعية دون أي صور مولّدة بالذكاء الاصطناعي.',
+          s2: 'بناء خريطة الموقع الكاملة: الرئيسية (مع توقيت مصر المباشر)، من نحن، المنتجات، الشهادات، تواصل معنا، والتذييل. تصميم هيكلة منتجات من 3 مستويات للبذور والحبوب والأعشاب، وتحديد حقول نموذج ROQ (Name, Phone, Message, Product dropdown).',
+          s3: 'تسليم وثيقة PRD منظمة وخريطة الموقع وملاحظات تخطيط الصفحات وتنظيم الكتالوج وإرشادات الصور الحقيقية لمطور WordPress مع متابعة التنفيذ.',
+          s4: 'التحقق من التوافق مع الشاشات وترتيب القوائم ومحاذاة LTR/RTL، واختبار حقول نموذج ROQ وربط القائمة المنسدلة وعرض توقيت مصر المباشر والروابط بين الصفحات، وتسجيل التعديلات وإعادة الاختبار.',
+          s5: 'مراجعة النسخة النهائية مقابل النطاق المتفق عليه قبل تسليم العميل، وتقديم الشرح الفني والدعم بعد التسليم.',
+          outcomes: 'فصل واضح بين استكشاف المنتجات والمصداقية (الشهادات) وتوليد طلبات الأسعار (ROQ)، وتسليم سلس من التطوير للعميل مستند إلى توثيق منظم.'
+        }
+      },
+      {
+        id: 'amun-air',
+        name: 'Amun Air',
+        platform: 'WordPress',
+        timeline: 'Nov–Dec 2026',
+        statusKey: 'delivered',
+        categoryKey: 'corporate-showcase',
+        catPill: 'pill-purple',
+        langPill: 'pill-gray',
+        accentBar: '#7c6496',
+        filters: ['corporate'],
+        hasLang: true,
+        en: {
+          role: 'BA, Docs, QA & Client Delivery',
+          industry: 'Corporate & Projects Showcase (HVAC / VRT Solutions)',
+          category: 'Corporate Showcase',
+          language: 'EN',
+          overview: 'A corporate WordPress website and projects showcase for an HVAC/VRT engineering and contracting business, presenting technical solutions and categorized projects across five industry sectors.',
+          s1: 'Aligned brand identity direction (Solutions / Contracting & Engineering), corporate tone, target project sectors, and brand partner card presentation needs including consistent Hyundai HVAC VRF naming.',
+          s2: 'Created a complete PRD and 6-section sitemap: Home, About Us, Solutions & Technologies, Our Projects (categorized across national, commercial, educational, banking, and residential sectors), Contact Us, and Footer. Defined RGB color palette specs covering primary/secondary, text, background, and accent tokens.',
+          s3: 'Delivered PRD, sitemap, brand color specs, categorized project entries, and visual asset guidelines (including cleaned VRF system diagrams and partner cards) to the WordPress developer.',
+          s4: 'Checked responsive design, sector-based project categorization, technical diagram clarity, typography consistency, brand naming accuracy (including HYUNDAI unit badge consistency), and navigation flows; logged issues and re-tested fixes.',
+          s5: 'Completed final verification against PRD scope, performed client walkthrough and handover, and supported post-delivery updates.',
+          outcomes: 'Structured multi-sector project showcase backed by clear technical branding and documented visual specs.'
+        },
+        ar: {
+          role: 'تحليل أعمال، توثيق، اختبار جودة وتسليم للعميل',
+          industry: 'موقع تعريفي وعرض مشاريع (حلول التكييف HVAC / VRT)',
+          category: 'عرض مشاريع وشركات',
+          language: 'EN',
+          overview: 'موقع WordPress تعريفي وعرض مشاريع لشركة هندسة ومقاولات في مجال التكييف (HVAC / VRT)، يعرض الحلول التقنية ومشاريع مصنفة عبر خمسة قطاعات.',
+          s1: 'مواءمة توجه الهوية البصرية (الحلول / المقاولات والهندسة)، والنبرة المؤسسية، والقطاعات المستهدفة، واحتياجات عرض بطاقات الشركاء بما يشمل توحيد تسمية Hyundai HVAC VRF.',
+          s2: 'إعداد وثيقة PRD كاملة وخريطة موقع من 6 أقسام: الرئيسية، من نحن، الحلول والتقنيات، مشاريعنا (مصنفة عبر القطاعات القومي والتجاري والتعليمي والمصرفي والسكني)، تواصل معنا، والتذييل. وتحديد مواصفات ألوان RGB للعناصر الأساسية والثانوية والنصوص والخلفيات.',
+          s3: 'تسليم وثيقة PRD وخريطة الموقع ومواصفات الألوان وبيانات المشاريع المصنفة وإرشادات الأصول البصرية (بما فيها مخططات أنظمة VRF المنظّفة وبطاقات الشركاء) لمطور WordPress.',
+          s4: 'فحص التصميم المتجاوب وتصنيف المشاريع حسب القطاع ووضوح المخططات التقنية واتساق الخطوط ودقة تسمية العلامة التجارية (بما يشمل اتساق شارة وحدات HYUNDAI) ومسارات التنقل، وتسجيل الملاحظات وإعادة الاختبار.',
+          s5: 'إتمام التحقق النهائي مقابل نطاق PRD، وتقديم الشرح والتسليم للعميل، ودعم التحديثات بعد التسليم.',
+          outcomes: 'عرض مشاريع منظم متعدد القطاعات مدعوم بهوية تقنية واضحة ومواصفات بصرية موثقة.'
+        }
+      },
+      {
+        id: 'three-six-nine',
+        name: 'Three_Six_Nine_Secreto',
+        platform: 'WordPress',
+        timeline: 'Nov–Dec 2026',
+        statusKey: 'delivered',
+        categoryKey: 'website-catalog',
+        catPill: 'pill-gray',
+        langPill: 'pill-gray',
+        accentBar: '#8a6b58',
+        filters: ['catalog'],
+        hasLang: false,
+        en: {
+          role: 'BA, Docs, QA & Client Delivery',
+          industry: 'Beauty E-Commerce Website & Catalog',
+          category: 'Website & Catalog',
+          language: '—',
+          overview: 'End-to-end delivery of a WordPress beauty e-commerce website and product catalog, spanning initial requirements analysis through documentation, developer handoff, QA testing, and final client delivery.',
+          s1: 'Defined storefront scope, product discovery flow, audience goals, and page structure requirements with the client before build kickoff.',
+          s2: 'Organized UI/UX page hierarchy, catalog structure, and structured documentation ready for smooth WordPress implementation.',
+          s3: 'Handed over requirements and catalog structure to the developer, clarifying business logic and reviewing progress to maintain scope alignment.',
+          s4: 'Executed manual QA checks across catalog display, page responsiveness, navigation links, forms, and user browsing flow; logged defects and verified fixes.',
+          s5: 'Reviewed the finalized website against agreed requirements, completed client handover, and provided post-delivery technical support.',
+          outcomes: 'Cohesive WordPress e-commerce storefront delivered end-to-end from structured requirements to live handover.'
+        },
+        ar: {
+          role: 'تحليل أعمال، توثيق، اختبار جودة وتسليم للعميل',
+          industry: 'متجر إلكتروني وكتالوج لمنتجات التجميل',
+          category: 'موقع وكتالوج',
+          language: '—',
+          overview: 'تسليم متكامل End-to-End لمتجر إلكتروني وكتالوج منتجات تجميل على WordPress، بدايةً من تحليل المتطلبات والتوثيق وحتى تسليم المطور واختبار الجودة والتسليم النهائي للعميل.',
+          s1: 'تحديد نطاق المتجر ومسار استكشاف المنتجات وأهداف الجمهور ومتطلبات هيكلة الصفحات مع العميل قبل بدء البناء.',
+          s2: 'تنظيم التسلسل الهرمي لصفحات UI/UX وهيكل الكتالوج وإعداد توثيق واضح وجاهز للتنفيذ السلس على WordPress.',
+          s3: 'تسليم المتطلبات وهيكل الكتالوج للمطور، وتوضيح منطق العمل ومراجعة التقدم للحفاظ على توافق النطاق.',
+          s4: 'تنفيذ اختبارات QA يدوية لعرض الكتالوج واستجابة الصفحات وروابط التنقل والنماذج ومسار التصفح، وتسجيل العيوب والتحقق من إصلاحها.',
+          s5: 'مراجعة الموقع النهائي مقابل المتطلبات المتفق عليها، وإتمام التسليم للعميل وتقديم الدعم الفني بعد التسليم.',
+          outcomes: 'متجر WordPress متماسك تم تسليمه بالكامل من المتطلبات المنظمة إلى الإطلاق والتسليم للعميل.'
+        }
+      },
+      {
+        id: 'bridge-gateway',
+        name: 'Bridge & Gateway',
+        platform: 'WordPress',
+        timeline: 'Nov–Dec 2026',
+        statusKey: 'delivered',
+        categoryKey: 'website-catalog',
+        catPill: 'pill-gray',
+        langPill: 'pill-gray',
+        accentBar: '#5c6b9c',
+        filters: ['catalog'],
+        hasLang: false,
+        en: {
+          role: 'BA, Docs, QA & Client Delivery',
+          industry: 'WordPress Website & Catalog',
+          category: 'Website & Catalog',
+          language: '—',
+          overview: 'End-to-end delivery of a WordPress informational website and catalog, managing the full cycle from client discovery and documentation to developer coordination, QA review, and live client delivery.',
+          s1: 'Gathered client requirements, mapped website goals, audience expectations, and catalog content priorities.',
+          s2: 'Prepared structured site documentation, UI/UX page layout specifications, and organized catalog details for developer execution.',
+          s3: 'Transferred complete documentation and assets to the WordPress developer, answering technical and layout questions during implementation.',
+          s4: 'Verified responsive rendering, links, forms, catalog accuracy, and overall user experience; logged notes and re-tested updated builds.',
+          s5: 'Conducted final scope verification, delivered the completed site to the client with walkthrough, and handled post-handover support.',
+          outcomes: 'Predictable, well-documented delivery from discovery through final client acceptance.'
+        },
+        ar: {
+          role: 'تحليل أعمال، توثيق، اختبار جودة وتسليم للعميل',
+          industry: 'موقع وكتالوج WordPress',
+          category: 'موقع وكتالوج',
+          language: '—',
+          overview: 'تسليم متكامل End-to-End لموقع معلوماتي وكتالوج على WordPress، مع إدارة الدورة الكاملة من جمع المتطلبات والتوثيق إلى التنسيق مع المطور ومراجعة الجودة والتسليم للعميل.',
+          s1: 'جمع متطلبات العميل وتحديد أهداف الموقع وتوقعات الجمهور وأولويات محتوى الكتالوج.',
+          s2: 'إعداد توثيق منظم للموقع ومواصفات تخطيط صفحات UI/UX وتفاصيل الكتالوج الجاهزة للتنفيذ.',
+          s3: 'نقل التوثيق الكامل والأصول إلى مطور WordPress، والرد على الأسئلة التقنية والتصميمية أثناء التنفيذ.',
+          s4: 'التحقق من العرض المتجاوب والروابط والنماذج ودقة الكتالوج وتجربة المستخدم العامة، وتسجيل الملاحظات وإعادة اختبار النسخ المحدّثة.',
+          s5: 'إجراء التحقق النهائي من النطاق وتسليم الموقع المكتمل للعميل مع الشرح وتقديم الدعم بعد التسليم.',
+          outcomes: 'تسليم منتظم وموثق بوضوح من مرحلة الاستكشاف حتى القبول النهائي للعميل.'
+        }
+      }
+    ];
+
+    /* -------------------------------------------------------------------------
+       HELPERS
+       ------------------------------------------------------------------------- */
+    function getFilteredProjects() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      return PROJECTS.filter(p => {
+        const matchFilter = currentFilter === 'all' || p.filters.includes(currentFilter);
+        if (!matchFilter) return false;
+        if (!q) return true;
+        const hay = `${p.name} ${p.en.industry} ${p.ar.industry} ${p.en.category} ${p.ar.category} ${p.en.language} ${p.timeline}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function countByFilter(key) {
+      if (key === 'all') return PROJECTS.length;
+      return PROJECTS.filter(p => p.filters.includes(key)).length;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    /* -------------------------------------------------------------------------
+       CONTROLS
+       ------------------------------------------------------------------------- */
+    function toggleTheme() {
+      const isLight = document.documentElement.classList.toggle('light');
+      document.getElementById('iconSun').style.display = isLight ? 'none' : 'block';
+      document.getElementById('iconMoon').style.display = isLight ? 'block' : 'none';
+    }
+
+    function toggleLanguage() {
+      lang = lang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      applyUIText();
+      renderFilters();
+      renderActiveView();
+      if (activeProjectId) renderDrawerContent(activeProjectId);
+    }
+
+    function applyUIText() {
+      const t = UI[lang];
+      document.getElementById('widgetTitle').textContent = t.title;
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('langBtn').textContent = t.langBtn;
+      document.getElementById('tabGalleryLabel').textContent = t.gallery;
+      document.getElementById('tabTableLabel').textContent = t.table;
+      document.getElementById('tabBoardLabel').textContent = t.board;
+      document.getElementById('groupByLabel').textContent = t.groupBy;
+      document.getElementById('grpCatBtn').textContent = t.grpCategory;
+      document.getElementById('grpStatusBtn').textContent = t.grpStatus;
+      document.getElementById('prevBtn').textContent = t.prev;
+      document.getElementById('nextBtn').textContent = t.next;
+      document.getElementById('copyMdLabel').textContent = t.copyMd;
+      document.getElementById('copyModalTitle').textContent = t.copyManual;
+    }
+
+    function setView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      document.getElementById('groupToggle').classList.toggle('visible', view === 'board');
+      renderActiveView();
+    }
+
+    function setBoardGroup(mode) {
+      boardGroupBy = mode;
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.group === mode);
+      });
+      renderActiveView();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      renderFilters();
+      renderActiveView();
+    }
+
+    /* -------------------------------------------------------------------------
+       RENDER FILTER CHIPS
+       ------------------------------------------------------------------------- */
+    function renderFilters() {
+      const t = UI[lang].filters;
+      const keys = ['all', 'bilingual', 'catalog', 'corporate'];
+      document.getElementById('filterRow').innerHTML = keys.map(k => {
+        const count = countByFilter(k);
+        const label = k === 'all' ? `${t.all} (${count})` : t[k];
+        const countSpan = k === 'all' ? '' : `<span class="chip-count">${count}</span>`;
+        return `<button class="filter-chip ${currentFilter === k ? 'active' : ''}" onclick="setFilter('${k}')">${label}${countSpan}</button>`;
+      }).join('');
+    }
+
+    /* -------------------------------------------------------------------------
+       RENDER VIEWS
+       ------------------------------------------------------------------------- */
+    function renderActiveView() {
+      const container = document.getElementById('viewContainer');
+      const items = getFilteredProjects();
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state">${UI[lang].noResults}</div>`;
+        return;
+      }
+      if (currentView === 'gallery') renderGallery(container, items);
+      else if (currentView === 'table') renderTable(container, items);
+      else renderBoard(container, items);
+    }
+
+    function renderGallery(container, items) {
+      const t = UI[lang];
+      container.innerHTML = `
+        <div class="gallery-grid">
+          ${items.map(p => {
+            const d = p[lang];
+            const footerPill = p.hasLang
+              ? `<span class="pill ${p.langPill}">${d.language}</span>`
+              : `<span class="pill pill-gray">${t.catalogChip}</span>`;
+            return `
+              <article class="gallery-card" onclick="openDrawer('${p.id}')">
+                <div class="card-cover">${COVERS[p.id]}</div>
+                <div class="card-body">
+                  <div class="card-head">
+                    <div class="card-title">${p.name}</div>
+                    <span class="pill pill-green">${t.statusDelivered}</span>
+                  </div>
+                  <p class="card-desc">${d.industry}</p>
+                  <div class="card-footer">
+                    ${footerPill}
+                    <span class="card-timeline">${p.timeline}</span>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderTable(container, items) {
+      const c = UI[lang].cols;
+      const delivered = UI[lang].statusDelivered;
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table class="n-table">
+            <thead>
+              <tr>
+                <th><span class="th-inner">${ICONS.title}${c.name}</span></th>
+                <th><span class="th-inner">${ICONS.check}${c.status}</span></th>
+                <th><span class="th-inner">${ICONS.building}${c.industry}</span></th>
+                <th><span class="th-inner">${ICONS.tag}${c.category}</span></th>
+                <th><span class="th-inner">${ICONS.globe}${c.language}</span></th>
+                <th><span class="th-inner">${ICONS.window}${c.platform}</span></th>
+                <th><span class="th-inner">${ICONS.calendar}${c.timeline}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(p => {
+                const d = p[lang];
+                const langCell = p.hasLang
+                  ? `<span class="pill ${p.langPill}">${d.language}</span>`
+                  : `<span class="muted-dash">—</span>`;
+                return `
+                  <tr onclick="openDrawer('${p.id}')">
+                    <td class="td-title">${p.name}</td>
+                    <td><span class="pill pill-green">${delivered}</span></td>
+                    <td class="td-industry">${d.industry}</td>
+                    <td><span class="pill ${p.catPill}">${d.category}</span></td>
+                    <td>${langCell}</td>
+                    <td><span class="pill pill-gray">${p.platform}</span></td>
+                    <td style="white-space:nowrap">${p.timeline}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderBoard(container, items) {
+      const t = UI[lang];
+      let groups = [];
+      if (boardGroupBy === 'category') {
+        groups = [
+          { key: 'catalog-bilingual', label: lang === 'en' ? 'Catalog & Bilingual' : 'كتالوج وثنائي اللغة', pill: 'pill-blue' },
+          { key: 'export-bilingual', label: lang === 'en' ? 'Export & Bilingual' : 'تصدير وثنائي اللغة', pill: 'pill-green' },
+          { key: 'corporate-showcase', label: lang === 'en' ? 'Corporate Showcase' : 'عرض مشاريع وشركات', pill: 'pill-purple' },
+          { key: 'website-catalog', label: lang === 'en' ? 'Website & Catalog' : 'موقع وكتالوج', pill: 'pill-gray' }
+        ].map(g => ({ ...g, items: items.filter(p => p.categoryKey === g.key) }));
+      } else {
+        groups = [
+          { key: 'delivered', label: t.statusDelivered, pill: 'pill-green', items: items.filter(p => p.statusKey === 'delivered') }
+        ];
+      }
+
+      container.innerHTML = `
+        <div class="board-scroll">
+          <div class="board-row">
+            ${groups.map(g => `
+              <div class="board-col">
+                <div class="board-col-head">
+                  <span class="pill ${g.pill}">${g.label}</span>
+                  <span class="board-count">${g.items.length}</span>
+                </div>
+                ${g.items.map(p => `
+                  <div class="board-card" onclick="openDrawer('${p.id}')">
+                    <div class="board-accent" style="background:${p.accentBar}"></div>
+                    <div class="board-card-inner">
+                      <div class="board-card-title">${p.name}</div>
+                      <div class="card-desc" style="font-size:12px">${p[lang].industry}</div>
+                      <div class="board-card-meta">
+                        <span class="pill pill-green">${t.statusDelivered}</span>
+                        <span class="card-timeline">${p.timeline}</span>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------------
+       SIDE-PEEK DRAWER
+       ------------------------------------------------------------------------- */
+    function openDrawer(id) {
+      activeProjectId = id;
+      renderDrawerContent(id);
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('drawer').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      document.getElementById('drawer').classList.remove('open');
+      activeProjectId = null;
+    }
+
+    function stepProject(delta) {
+      if (!activeProjectId) return;
+      const idx = PROJECTS.findIndex(p => p.id === activeProjectId);
+      const next = (idx + delta + PROJECTS.length) % PROJECTS.length;
+      openDrawer(PROJECTS[next].id);
+    }
+
+    function renderDrawerContent(id) {
+      const idx = PROJECTS.findIndex(p => p.id === id);
+      const p = PROJECTS[idx];
+      if (!p) return;
+      const d = p[lang];
+      const c = UI[lang].cols;
+      const h = UI[lang].headings;
+      document.getElementById('drawerCounter').textContent = `${idx + 1} / ${PROJECTS.length}`;
+
+      const langRow = p.hasLang ? `
+        <div class="prop-key">${ICONS.globe}<span>${c.language}</span></div>
+        <div class="prop-val"><span class="pill ${p.langPill}">${d.language}</span></div>
+      ` : '';
+
+      const privacyBanner = d.privacyNote ? `
+        <div class="privacy-callout">${ICONS.warn}<span>${d.privacyNote}</span></div>
+      ` : '';
+
+      document.getElementById('drawerScroll').innerHTML = `
+        <div class="drawer-cover">${COVERS[p.id]}</div>
+        <div class="drawer-content">
+          <div>
+            <h2 id="drawerTitle" class="drawer-title">${p.name}</h2>
+            <div class="prop-grid">
+              <div class="prop-key">${ICONS.user}<span>${c.role}</span></div>
+              <div class="prop-val">${d.role}</div>
+
+              <div class="prop-key">${ICONS.window}<span>${c.platform}</span></div>
+              <div class="prop-val"><span class="pill pill-gray">${p.platform}</span></div>
+
+              <div class="prop-key">${ICONS.building}<span>${c.industry}</span></div>
+              <div class="prop-val">${d.industry}</div>
+
+              <div class="prop-key">${ICONS.tag}<span>${c.category}</span></div>
+              <div class="prop-val"><span class="pill ${p.catPill}">${d.category}</span></div>
+
+              ${langRow}
+
+              <div class="prop-key">${ICONS.calendar}<span>${c.timeline}</span></div>
+              <div class="prop-val">${p.timeline}</div>
+
+              <div class="prop-key">${ICONS.check}<span>${c.status}</span></div>
+              <div class="prop-val"><span class="pill pill-green">${UI[lang].statusDelivered}</span></div>
+            </div>
+          </div>
+
+          ${privacyBanner}
+
+          <section class="case-section"><h3>${h.overview}</h3><p>${d.overview}</p></section>
+          <section class="case-section"><h3>${h.s1}</h3><p>${d.s1}</p></section>
+          <section class="case-section"><h3>${h.s2}</h3><p>${d.s2}</p></section>
+          <section class="case-section"><h3>${h.s3}</h3><p>${d.s3}</p></section>
+          <section class="case-section"><h3>${h.s4}</h3><p>${d.s4}</p></section>
+          <section class="case-section"><h3>${h.s5}</h3><p>${d.s5}</p></section>
+          <section class="case-section"><h3>${h.outcomes}</h3><p>${d.outcomes}</p></section>
+        </div>
+      `;
+    }
+
+    /* -------------------------------------------------------------------------
+       SAFE COPY MARKDOWN (Clipboard API + execCommand fallback + Selectable Modal)
+       ------------------------------------------------------------------------- */
+    function buildMarkdown(p) {
+      const d = p[lang];
+      const h = UI[lang].headings;
+      const c = UI[lang].cols;
+      const lines = [
+        `# ${p.name}`,
+        '',
+        `**${c.role}:** ${d.role}`,
+        `**${c.platform}:** ${p.platform}`,
+        `**${c.industry}:** ${d.industry}`,
+        `**${c.category}:** ${d.category}`,
+        ...(p.hasLang ? [`**${c.language}:** ${d.language}`] : []),
+        `**${c.timeline}:** ${p.timeline}`,
+        `**${c.status}:** ${UI[lang].statusDelivered}`,
+        ''
+      ];
+      if (d.privacyNote) {
+        lines.push(`> ⚠️ ${d.privacyNote}`, '');
+      }
+      lines.push(
+        `## ${h.overview}`, d.overview, '',
+        `## ${h.s1}`, d.s1, '',
+        `## ${h.s2}`, d.s2, '',
+        `## ${h.s3}`, d.s3, '',
+        `## ${h.s4}`, d.s4, '',
+        `## ${h.s5}`, d.s5, '',
+        `## ${h.outcomes}`, d.outcomes
+      );
+      return lines.join('\n');
+    }
+
+    function openCopyModal(text) {
+      document.getElementById('copyModalTextarea').value = text;
+      document.getElementById('copyModalBackdrop').classList.add('open');
+      setTimeout(() => document.getElementById('copyModalTextarea').select(), 50);
+    }
+
+    function closeCopyModal() {
+      document.getElementById('copyModalBackdrop').classList.remove('open');
+    }
+
+    async function copyCurrentMarkdown() {
+      const p = PROJECTS.find(x => x.id === activeProjectId);
+      if (!p) return;
+      const md = buildMarkdown(p);
+
+      // 1) Try execCommand first for iframe compatibility
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = md;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(UI[lang].copied);
+          return;
+        }
+      } catch (e) {}
+
+      // 2) Try Clipboard API
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(md);
+          showToast(UI[lang].copied);
+          return;
+        }
+      } catch (e) {}
+
+      // 3) Selectable fallback modal if sandbox blocks clipboard
+      openCopyModal(md);
+    }
+
+    /* -------------------------------------------------------------------------
+       KEYBOARD & INIT
+       ------------------------------------------------------------------------- */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('copyModalBackdrop').classList.contains('open')) closeCopyModal();
+        else if (activeProjectId) closeDrawer();
+      }
+    });
+
+    renderFilters();
+    renderActiveView();
+  </script>
+</body>
+</html>
